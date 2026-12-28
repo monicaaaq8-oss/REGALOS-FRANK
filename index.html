@@ -240,7 +240,6 @@ footer{text-align:center;
             </div><p id="hint" style="font-size:19px">Busca entre los cuadritos. ♡</p>
             <button onclick="resetGame()">Intentar otra vez ↻</button>
         </div>
-    c
 <section id="recuerdo">
     <h2 class="section-head">✧ Un pedacito de nosotros</h2>
     <div class="two-col">
@@ -274,12 +273,121 @@ footer{text-align:center;
 <footer>Hecho por mí, especialmente para ti mi niño.<br>
     <span style="font-size:17px">25.10.2026 — 25.12.2026 · Nuestra historia sigue…</span>
 </footer>
+
 <script>
-const start=new Date(2026,9,25,0,0,0);
-function update(){let d=Math.max(0,new Date()-start);document.getElementById('days').textContent=Math.floor(d/86400000);document.getElementById('hours').textContent=String(Math.floor(d%86400000/3600000)).padStart(2,'0');document.getElementById('minutes').textContent=String(Math.floor(d%3600000/60000)).padStart(2,'0')}update();setInterval(update,30000);
-let found=0,targets=new Set();function newTargets(){targets=new Set();while(targets.size<5)targets.add(Math.floor(Math.random()*12))}newTargets();
-function findHeart(b){if(b.disabled)return;let i=[...b.parentElement.children].indexOf(b);if(targets.has(i)){b.textContent='♥';b.classList.add('found');found++;document.getElementById('score').textContent=found;document.getElementById('hint').textContent=found===5?'Los encontraste todos, Te ganaste un abrazo y un beso cuando nos veamos':'¡Encontraste uno! Sigue buscando.'}else{b.textContent='·';b.disabled=true;document.getElementById('hint').textContent='Aquí no estaba. Prueba otro cuadrito.'}}
-function resetGame(){found=0;newTargets();document.getElementById('score').textContent='0';document.getElementById('hint').textContent='Busca entre los cuadritos :3';document.querySelectorAll('.heart').forEach(b=>{b.textContent='?';b.disabled=false;b.classList.remove('found')})}
+
+// CONTADOR DE TIEMPO
+const start = new Date(2026, 9, 25, 0, 0, 0);
+function update() {
+    let d = Math.max(0, new Date() - start);
+
+    document.getElementById('days').textContent =
+        Math.floor(d / 86400000);
+
+    document.getElementById('hours').textContent =
+        String(Math.floor(d % 86400000 / 3600000)).padStart(2, '0');
+
+    document.getElementById('minutes').textContent =
+        String(Math.floor(d % 3600000 / 60000)).padStart(2, '0');
+}
+update();
+setInterval(update, 30000);
+
+// VARIABLES DEL MINIJUEGO
+let found = 0;
+let targets = new Set();
+let mistakes = 0;
+const maxMistakes = 5;
+
+// GENERAR LOS CINCO CORAZONES
+function newTargets() {
+    targets = new Set();
+    while (targets.size < 5) {
+        targets.add(Math.floor(Math.random() * 12));
+    }
+}
+newTargets();
+
+// FUNCION PARA ENCONTRAR CORAZONES
+function findHeart(b) {
+
+    // Evitar presionar una casilla utilizada
+    if (b.disabled) {
+        return;
+    }
+    let i = [...b.parentElement.children].indexOf(b);
+
+    // Comprobar si encontró un corazón
+    if (targets.has(i)) {
+        b.textContent = '♥';
+        b.classList.add('found');
+
+        // Bloquear la casilla
+        b.disabled = true;
+
+        // Sumar un corazón
+        found++;
+        document.getElementById('score').textContent = found;
+        if (found === 5) {
+            document.getElementById('hint').textContent =
+                '¡Los encontraste todos! Te ganaste un abrazo y un beso cuando nos veamos. ♡';
+
+            // Terminar el juego
+            document.querySelectorAll('.heart').forEach(button => {
+                button.disabled = true;
+            });
+        } else {
+
+            document.getElementById('hint').textContent =
+                '¡Encontraste uno! Sigue buscando. ♡';
+        }
+    } else {
+        // Sumar un error
+        mistakes++;
+        b.textContent = '·';
+        b.disabled = true;
+
+        // Comprobar los intentos restantes
+        let remaining = maxMistakes - mistakes;
+        if (mistakes >= maxMistakes) {
+            document.getElementById('hint').textContent =
+                '¡Se acabaron tus intentos! Inténtalo otra vez. ♡';
+
+            // Bloquear todas las casillas
+            document.querySelectorAll('.heart').forEach(button => {
+                button.disabled = true;
+            });
+        } else {
+            document.getElementById('hint').textContent =
+                '¡Fallaste! Te quedan ' + remaining + ' intentos.';
+        }
+    }
+}
+
+// REINICIAR EL MINIJUEGO
+function resetGame() {
+    // Reiniciar contadores
+    found = 0;
+    mistakes = 0;
+
+    // Crear nuevas posiciones para los corazones
+    newTargets();
+
+    // Actualizar contador de corazones
+    document.getElementById('score').textContent = '0';
+
+    // Restaurar mensaje
+    document.getElementById('hint').textContent =
+        'Busca entre los cuadritos :3';
+
+    // Reactivar todas las casillas
+    document.querySelectorAll('#heartGrid .heart').forEach(b => {
+        b.textContent = '?';
+        b.disabled = false;
+        b.classList.remove('found');
+    });
+}
 </script>
+
 </body>
 </html>
